@@ -1,118 +1,92 @@
-# Blog Application - Flask Full-Stack Project
+# Blog Application — Flask Full-Stack
 
-A simple blog application built using **Flask** for the backend and **HTML/Bootstrap** for the frontend. The application features user management with MySQL as the database and includes functionalities like user registration, login with password encryption, and a clean, responsive UI.
+A blog with user accounts, authentication and posts, built to learn the Flask stack end to end:
+ORM, migrations, session management, form validation and templating.
 
----
-
-## Features
-
-### Backend
-- **User Authentication**: Registration, login, and secure password storage.
-- **Database Integration**: Uses MySQL for managing users and blog posts.
-- **Flask Framework**: Entire backend is written in Python using Flask.
-- **CRUD Operations**: Create, read, update, and delete blog posts (TODO).
-
-### Frontend
-- **Responsive Design**: Built with HTML and Bootstrap for modern, mobile-friendly layouts.
-- **Dynamic Content**: Displays user-specific content and blog posts.
+![Python](https://img.shields.io/badge/Python-3670A0?style=flat-square&logo=python&logoColor=ffdd54)
+![Flask](https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=flat-square&logo=sqlalchemy&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
 
 ---
 
-## Prerequisites
+## What it does
 
-- **Python 3.7+**
-- **MySQL Server**
-- **pipenv** or **virtualenv** (optional, for virtual environments)
+- **User accounts** — registration, login, logout, session handling via Flask-Login
+- **Password security** — hashes only, never plaintext (`werkzeug.security`)
+- **Posts** — create, edit and list, with a one-to-many relationship between users and posts
+- **Schema migrations** — Alembic through Flask-Migrate, so model changes are versioned rather
+  than applied by hand
+- **Forms** — Flask-WTF with CSRF protection and server-side validation
+- **Error pages** — custom 404 and 500 templates
 
----
+## Stack
 
-## Installation
+| Layer | Choice |
+|---|---|
+| Framework | Flask |
+| ORM | SQLAlchemy, with an explicit naming convention for constraints |
+| Database | SQLite (`instance/users.db`) |
+| Migrations | Flask-Migrate / Alembic, `render_as_batch=True` for SQLite ALTER support |
+| Auth | Flask-Login + `werkzeug.security` password hashing |
+| Forms | Flask-WTF |
+| Frontend | Jinja2 templates + Bootstrap |
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/blog-flask-app.git
-   cd blog-flask-app
-   ```
+The constraint naming convention and `render_as_batch` are there for a specific reason: SQLite
+cannot `ALTER` most constraints, so without them Alembic migrations break the moment you change
+a column. That is the kind of thing this project existed to run into.
 
-2. Set up a virtual environment (optional but recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+## Running it
 
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+git clone https://github.com/mart-dore/FlaskAPP
+cd FlaskAPP
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install flask flask-sqlalchemy flask-migrate flask-login flask-wtf
+```
 
-4. Set up the database:
-   - Create a MySQL database named `blog_app` (or as specified in your config).
-   - Update the database configuration in the `config.py` file:
-     ```python
-     SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://username:password@localhost/blog_app'
-     ```
+Initialise the database:
 
-5. Initialize the database:
-   ```bash
-   flask db init
-   flask db migrate -m "Initial migration"
-   flask db upgrade
-   ```
+```bash
+flask db upgrade
+```
 
-6. Run the application:
-   ```bash
-   flask run
-   ```
+Run it:
 
-7. Open your browser and visit:
-   ```
-   http://127.0.0.1:5000/
-   ```
+```bash
+flask run
+```
 
----
+Then open `http://127.0.0.1:5000/`.
 
+> ⚠️ **Before deploying anywhere public.** `SECRET_KEY` is currently hardcoded to a placeholder
+> in `app.py`. It signs session cookies and CSRF tokens — read it from an environment variable
+> before this leaves your machine.
 
----
+## Project structure
 
-## Future Enhancements
+```
+├── app.py                  # Routes, models, login manager
+├── webforms.py             # Flask-WTF form definitions
+├── migrations/             # Alembic migration history
+├── templates/              # Jinja2 templates (base, navbar, posts, auth, errors)
+├── static/                 # CSS, JS, images
+└── instance/users.db       # SQLite database
+```
 
-- Add support for social media authentication (e.g., Google, Facebook).
-- Implement a WYSIWYG editor for creating blog posts.
-- Add a comments section for blog posts.
-- Enhance security with rate limiting and user roles.
+## Status
 
----
+Working, and deliberately incomplete — this is a learning project, not a product.
+Post deletion and the comment system are not implemented.
 
-## Technologies Used
+## Next steps
 
-- **Backend**: Flask, SQLAlchemy, Flask-WTF
-- **Frontend**: HTML, Bootstrap, JavaScript
-- **Database**: MySQL
-- **Authentication**: Flask-Login, Flask-Bcrypt
-
----
-
-## Screenshots
-TODO
-1. **Homepage**
-   ![Homepage](path/to/homepage-screenshot.png)
-
-2. **Login Page**
-   ![Login Page](path/to/login-page-screenshot.png)
-
-3. **Dashboard**
-   ![Dashboard](path/to/dashboard-screenshot.png)
-
----
+- Move `SECRET_KEY` and configuration out of the source into environment variables
+- Finish CRUD: post deletion, with ownership checks
+- Comments on posts
+- A `requirements.txt`, so the dependency list stops living in this README
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## Contact
-
-For any questions or suggestions, feel free to contact me:
-
-- **GitHub**: [mart-dore](https://github.com/mart-dore)
+MIT — see [LICENSE](LICENSE).
