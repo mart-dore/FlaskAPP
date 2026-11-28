@@ -12,7 +12,15 @@
     {% if name %}
         <p>
         Salut <strong>{{ name }} </strong>
-        </p>
+    </p>
+    <img src="{{ url_for('static', filename='images/Donkey_(Shrek).png')}}" alt="donkey" width="200">
+
+    <br/>
+    <p id="demo"> stuf stuf... </p>
+
+    <script src="{{ url_for('static', filename='js/test.js')}}"></script>
+
+
     {% else %}
         <h1>What is your name ?</h1>
 
